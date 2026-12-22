@@ -25,6 +25,14 @@ jobs:
           rustup toolchain install 1.98.1 --profile minimal --no-self-update
           rustup default 1.98.1
           if (-not (rustc -vV | Select-String 'host: x86_64-pc-windows-msvc')) { throw 'Expected Windows x64 MSVC' }
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            . -> target
+            plugin-src/discord -> target
+          cache-bin: 'false'
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
       - name: Check release version
         shell: pwsh
         run: |

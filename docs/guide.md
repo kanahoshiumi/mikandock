@@ -275,3 +275,5 @@ cargo build --manifest-path plugin-src/discord/Cargo.toml --release --locked
 ZIP は `target/mikandock-windows-x64.zip` に作成されます。Discord の改変版とそのソース、Node.js、プラグインの実行に必要な依存物を含みます。実行ファイルは未署名です。旧バージョンは CLI が `mikandock.exe`、GUI が `mikandock-gui.exe` だったため、ショートカットや自動起動を新しい GUI のパスに更新してください。設定とインストール済みプラグインは従来どおり `%APPDATA%\mikandock` に残ります。
 
 GitHub Actions の **Build and release Windows** は手動実行時にテスト・ビルドし、ZIP を7日間アーティファクトとして保存します。`v` と Cargo のバージョンが一致するタグの push では、成功後に GitHub Releases へ公開します。手動実行では公開しません。ライセンスと同梱物については [ライセンス](../THIRD_PARTY.md) を参照してください。
+
+既定ブランチで手動ビルドが成功すると、Rust の依存関係とビルド結果をキャッシュします。次の手動ビルドやタグのビルドは、利用可能な既定ブランチのキャッシュを再利用します。初回、キャッシュ失効後、依存関係や Rust の変更時には再ビルドが発生します。キャッシュ保存と復元にも時間と GitHub Actions のストレージを使います。
