@@ -1,0 +1,27 @@
+"use strict";
+const assert = require("node:assert/strict");
+const child = require("node:child_process");
+const seen = [];
+child.execFile = (file, args, options, callback) => {
+  seen.push({ file, args, options });
+  if (args[0] === "state") callback(null, '{"monitors":[]}', "");
+  else if (args[0] === "query") callback(null, " 2\r\n", "");
+  else callback(null, "", "");
+};
+const { argsFor } = require("../runtime/plugins/mikandock.komorebi.sdPlugin/commands.cjs");
+assert.deepEqual(argsFor("workspace-dial", -1, {}), ["cycle-workspace", "previous"]);
+assert.deepEqual(argsFor("workspace-dial", 0, {}), ["toggle-monocle"]);
+assert.deepEqual(argsFor("workspace", 0, { number: 3 }), ["focus-workspace", "3"]);
+assert.throws(() => argsFor("workspace", 0, { number: -1 }));
+assert.throws(() => argsFor("focus_next", 0, {}));
+const Adapter = require("../runtime/plugins/mikandock.komorebi.sdPlugin/lua-adapter.cjs");
+const replies = [];
+const adapter = new Adapter(null, { output: (v) => replies.push(v) });
+const request = (args, json = false) => adapter.call("command", { path: "C:/tools/komorebic.exe", args, json });
+request(["state"], true);
+request(["query", "focused-monitor-index"]);
+request(["focus", "left"]);
+assert.deepEqual(replies.map((r) => r.value), [{ monitors: [] }, "2", true]);
+assert.equal(seen.length, 3);
+assert.ok(seen.every((call) => call.options.timeout === 3000 && call.options.windowsHide));
+console.log("komorebi action and Lua adapter checks passed");

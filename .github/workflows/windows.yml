@@ -1,0 +1,89 @@
+name: Build and release Windows
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.3'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.24.0
+      - name: Set up Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --no-self-update
+          rustup default 1.98.1
+          if (-not (rustc -vV | Select-String 'host: x86_64-pc-windows-msvc')) { throw 'Expected Windows x64 MSVC' }
+      - name: Check release version
+        shell: pwsh
+        run: |
+          $version = (Get-Content cli/Cargo.toml | Select-String '^version="(.+)"$').Matches.Groups[1].Value
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "Expected tag v$version" }
+          foreach ($file in 'core/Cargo.toml','platform/Cargo.toml','gui/Cargo.toml') {
+            if (-not (Select-String -Path $file -SimpleMatch "version=`"$version`"")) { throw "Version mismatch: $file" }
+          }
+      - name: Install runtime dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Test and build
+        shell: pwsh
+        run: |
+          cargo test --workspace --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --manifest-path plugin-src/discord/Cargo.toml --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem tests/*.cjs | ForEach-Object { node $_.FullName; if ($LASTEXITCODE) { throw "Failed: $($_.Name)" } }
+          cargo build --workspace --release --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo build --manifest-path plugin-src/discord/Cargo.toml --release --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Package and smoke test
+        shell: pwsh
+        run: |
+          ./packaging/windows.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & target/package-windows/mikandock-cli.exe --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & target/package-windows/runtime/node.exe -e "require('./target/package-windows/runtime/node_modules/ws'); require('./target/package-windows/runtime/node_modules/@napi-rs/canvas')"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-FileHash target/mikandock-windows-x64.zip -Algorithm SHA256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mikandock-windows-x64
+          path: target/mikandock-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    needs: windows
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: mikandock-windows-x64
+          path: dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          unzip -tq dist/mikandock-windows-x64.zip
+          sha256sum dist/mikandock-windows-x64.zip
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "mikandock $GITHUB_REF_NAME" "${flags[@]}" dist/mikandock-windows-x64.zip

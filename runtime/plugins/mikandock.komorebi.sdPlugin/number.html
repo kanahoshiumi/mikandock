@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><title>komorebi | mikandock</title>
+  <style>
+    body {
+      font: 18px/1.7 system-ui;
+      max-width: 35em;
+      margin: 8vh auto;
+      padding: 1em;
+      color-scheme: light dark;
+    }
+    input {
+      width: 18px;
+      height: 18px;
+    }
+  </style>
+  <h1>komorebi</h1>
+  <label
+    >番号（0から開始）<input
+      type="number"
+      style="width: 6em; height: 2em"
+      min="0"
+      max="255"
+      step="1"
+      disabled /></label
+  ><output></output>
+  <script>
+    function connectElgatoStreamDeckSocket(port, uuid, event, info, data) {
+      const ws = new WebSocket("ws://127.0.0.1:" + port);
+      const input = document.querySelector("input"),
+        status = document.querySelector("output");
+      const key = "number";
+      ws.onopen = () => ws.send(JSON.stringify({ uuid, event }));
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.event !== "didReceiveSettings") return;
+        input.value = msg.payload.settings[key] ?? 0;
+        input.disabled = false;
+        status.value = "設定を反映しました";
+        input.onchange = () =>
+          input.reportValidity() &&
+          input.value !== "" &&
+          ws.send(
+            JSON.stringify({
+              event: "setSettings",
+              context: uuid,
+              payload: { ...msg.payload.settings, [key]: input.valueAsNumber },
+            }),
+          );
+      };
+      ws.onclose = () => {
+        input.disabled = true;
+        status.value = "接続が終了しました";
+      };
+    }
+  </script>
+</html>

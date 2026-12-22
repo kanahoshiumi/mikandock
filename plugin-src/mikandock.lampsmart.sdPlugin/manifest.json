@@ -1,0 +1,264 @@
+{
+  "UUID": "mikandock.lampsmart",
+  "Name": "LampSmart",
+  "CodePath": "plugin.cjs",
+  "SDKVersion": 2,
+  "Version": "1.0.0.0",
+  "Mikandock": {
+    "GlobalInspector": true
+  },
+  "Actions": [
+    {
+      "UUID": "mikandock.lampsmart.on",
+      "Name": "点灯",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "点灯"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.off",
+      "Name": "消灯",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "消灯"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.night",
+      "Name": "常夜灯",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "常夜灯"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.white",
+      "Name": "明るさ・白さを指定",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "明るさ・白さを指定"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.preset",
+      "Name": "白色プリセット",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "白色プリセット"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.rgb",
+      "Name": "色を指定",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "色を指定"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.timer",
+      "Name": "消灯タイマー",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "消灯タイマー"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.auto_on",
+      "Name": "自動色変化を開始",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "自動色変化を開始"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.auto_off",
+      "Name": "自動色変化を停止",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "自動色変化を停止"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.mode_next",
+      "Name": "次のモード",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "次のモード"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.mode_prev",
+      "Name": "前のモード",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "前のモード"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.aux_on",
+      "Name": "補助灯を点灯",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "補助灯を点灯"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.aux_off",
+      "Name": "補助灯を消灯",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "補助灯を消灯"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.aux_brightness",
+      "Name": "補助灯の明るさ",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "補助灯の明るさ"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.speed",
+      "Name": "変化速度",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "変化速度"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.pot_auto",
+      "Name": "POT 自動",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "POT 自動"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.pot_up",
+      "Name": "POT ＋",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "POT ＋"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    },
+    {
+      "UUID": "mikandock.lampsmart.pot_down",
+      "Name": "POT −",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "POT −"
+        }
+      ],
+      "PropertyInspectorPath": "settings.html"
+    }
+  ]
+}

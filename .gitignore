@@ -1,0 +1,16 @@
+/target/
+/node_modules/
+/dist/
+**/target/
+/runtime/node_modules/
+/runtime/node.exe
+/runtime/plugins/me.amankhanna.oadiscord.sdPlugin/oadiscord-*
+/runtime/plugins/me.amankhanna.oadiscord.sdPlugin/source-v0.5.2.zip
+/plugin-research/
+
+# ローカル設定と認証情報
+.env
+.env.*
+!.env.example
+*.local.json
+*.dpapi

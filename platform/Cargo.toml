@@ -1,0 +1,13 @@
+[package]
+name="mikandock-platform"
+version="1.0.0"
+edition="2024"
+[dependencies]
+dock.workspace=true
+base64="0.22"
+serde_json.workspace=true
+[target.'cfg(windows)'.dependencies]
+win={package="windows",version="0.61.3",features=["Media_Control","Foundation","Foundation_Collections","Win32_System_Com_StructuredStorage","Win32_System_Ole","Win32_System_Com","Win32_UI_Accessibility","Win32_Foundation","Win32_System_Variant","Win32_System_WinRT","Win32_UI_Shell_PropertiesSystem"]}
+windows-sys={version="0.61",features=["Win32_Devices_DeviceAndDriverInstallation","Win32_Devices_HumanInterfaceDevice","Win32_Foundation","Win32_Security","Win32_Storage_FileSystem","Win32_System_DataExchange","Win32_System_Memory","Win32_System_IO","Win32_System_Com","Win32_System_Threading","Win32_UI_Input_KeyboardAndMouse","Win32_UI_WindowsAndMessaging","Win32_UI_Shell"]}
+[target.'cfg(not(windows))'.dependencies]
+hidapi="2.6"

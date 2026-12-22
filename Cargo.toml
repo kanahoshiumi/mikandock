@@ -1,0 +1,12 @@
+[workspace]
+resolver="3"
+members=["core","platform","cli","gui"]
+[profile.dev]
+debug=0
+[profile.release]
+strip=true
+[workspace.dependencies]
+dock={package="mikandock-core",path="core"}
+platform={package="mikandock-platform",path="platform"}
+serde_json="1"
+

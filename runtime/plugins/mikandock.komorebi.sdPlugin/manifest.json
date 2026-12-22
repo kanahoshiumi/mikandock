@@ -1,0 +1,355 @@
+{
+  "UUID": "mikandock.komorebi",
+  "Name": "komorebi",
+  "CodePath": "plugin.cjs",
+  "SDKVersion": 2,
+  "Actions": [
+    {
+      "UUID": "mikandock.komorebi.workspace",
+      "Name": "ワークスペースを指定",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "ワークスペースを指定"
+        }
+      ],
+      "PropertyInspectorPath": "number.html"
+    },
+    {
+      "UUID": "mikandock.komorebi.move_to_workspace",
+      "Name": "ウィンドウを移動",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "ウィンドウを移動"
+        }
+      ],
+      "PropertyInspectorPath": "number.html"
+    },
+    {
+      "UUID": "mikandock.komorebi.send_to_workspace",
+      "Name": "ウィンドウを送る",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "ウィンドウを送る"
+        }
+      ],
+      "PropertyInspectorPath": "number.html"
+    },
+    {
+      "UUID": "mikandock.komorebi.focus_monitor",
+      "Name": "モニターを指定",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "モニターを指定"
+        }
+      ],
+      "PropertyInspectorPath": "number.html"
+    },
+    {
+      "UUID": "mikandock.komorebi.workspace-dial",
+      "Name": "回してワークスペース移動・押して最大化切替",
+      "Controllers": [
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "回してワークスペース移動・押して最大化切替"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.focus-dial",
+      "Name": "回してフォーカス移動・押して昇格",
+      "Controllers": [
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "回してフォーカス移動・押して昇格"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.stack-dial",
+      "Name": "回してスタック移動・押して解除",
+      "Controllers": [
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "回してスタック移動・押して解除"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.cycle_workspace_next",
+      "Name": "次のワークスペース",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "次のワークスペース"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.cycle_workspace_previous",
+      "Name": "前のワークスペース",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "前のワークスペース"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.toggle_monocle",
+      "Name": "モノクル切り替え",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "モノクル切り替え"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.toggle_float",
+      "Name": "フロート切り替え",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "フロート切り替え"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.retile",
+      "Name": "再整列",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "再整列"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.promote",
+      "Name": "昇格",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "昇格"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.unstack",
+      "Name": "スタック解除",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "スタック解除"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.focus_left",
+      "Name": "フォーカス ←",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "フォーカス ←"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.focus_right",
+      "Name": "フォーカス →",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "フォーカス →"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.focus_up",
+      "Name": "フォーカス ↑",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "フォーカス ↑"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.focus_down",
+      "Name": "フォーカス ↓",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "フォーカス ↓"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.move_left",
+      "Name": "移動 ←",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "移動 ←"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.move_right",
+      "Name": "移動 →",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "移動 →"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.move_up",
+      "Name": "移動 ↑",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "移動 ↑"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.move_down",
+      "Name": "移動 ↓",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "移動 ↓"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.stack_left",
+      "Name": "スタック ←",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "スタック ←"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.stack_right",
+      "Name": "スタック →",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "スタック →"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.stack_up",
+      "Name": "スタック ↑",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "スタック ↑"
+        }
+      ]
+    },
+    {
+      "UUID": "mikandock.komorebi.stack_down",
+      "Name": "スタック ↓",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Title": "スタック ↓"
+        }
+      ]
+    }
+  ],
+  "Version": "1.1.0.0",
+  "Mikandock": {
+    "LuaNamespace": "komorebi",
+    "LuaAdapter": "lua-adapter.cjs",
+    "LuaActions": [
+      "mikandock.komorebi.retile"
+    ]
+  }
+}
