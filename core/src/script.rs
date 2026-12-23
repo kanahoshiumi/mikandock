@@ -206,6 +206,7 @@ pub enum Request {
     CurrentApp,
     CurrentTitle,
     AppRunning(String),
+    AppxInstallLocation(String),
     Windows,
     FocusWindow(String),
     Komorebi {
@@ -419,6 +420,7 @@ impl Runner {
             "write_file",
             "append_file",
             "open_url",
+            "appx_install_location",
         ] {
             let function: mlua::Function = factory.call((yield_fn.clone(), name))?;
             vars.set(name, function)?;
@@ -522,6 +524,26 @@ impl Runner {
                 }
             }
             "windows" if args.is_empty() => Request::Windows,
+            "appx_install_location" if args.len() == 1 => {
+                let Value::String(name) = &args[0] else {
+                    return Err(
+                        "appx_install_location はパッケージ名を文字列で指定してください".into(),
+                    );
+                };
+                let name = name.to_str().map_err(err)?;
+                if name.is_empty()
+                    || name.len() > 256
+                    || !name
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+                {
+                    return Err(
+                        "appx_install_location のパッケージ名は英数字と . _ - で指定してください"
+                            .into(),
+                    );
+                }
+                Request::AppxInstallLocation(name.to_string())
+            }
             "focus_window" if args.len() == 1 => {
                 Request::FocusWindow(text_arg(&args[0], 80, false)?)
             }
@@ -668,6 +690,9 @@ pub fn plan(source: &str, env: &Env) -> Result<Vec<String>> {
                 }
             },
             Request::Windows => Reply::Windows(Vec::new()),
+            Request::AppxInstallLocation(name) => {
+                Reply::Text(format!("C:/Program Files/WindowsApps/{name}"))
+            }
             Request::FocusWindow(_) => Reply::Bool(false),
             Request::Komorebi {
                 args, json: true, ..
@@ -779,6 +804,28 @@ mod tests {
             assert!(plan(src, &env()).is_err(), "{src}");
         }
         assert!(plan("assert(string.dump == nil)", &env()).is_ok());
+    }
+    #[test]
+    fn appx_lookup_preview_and_validation() {
+        let steps = plan(
+            r#"local dir = appx_install_location("OpenAI.Codex")
+            if dir then launch(dir .. "/app/ChatGPT.exe") end"#,
+            &env(),
+        )
+        .unwrap();
+        assert_eq!(
+            steps,
+            ["launch.C:/Program Files/WindowsApps/OpenAI.Codex/app/ChatGPT.exe"]
+        );
+        for src in [
+            "appx_install_location('')",
+            "appx_install_location('../bad')",
+            "appx_install_location('OpenAI Codex')",
+            "appx_install_location(1)",
+            "appx_install_location('a', 'b')",
+        ] {
+            assert!(plan(src, &env()).is_err(), "{src}");
+        }
     }
     #[test]
     fn resumes_with_live_state_and_validates_operations() {

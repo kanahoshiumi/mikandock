@@ -14,6 +14,7 @@ pub(super) struct Completion {
 
 const FUNCTIONS: &[&str] = &[
     "action",
+    "appx_install_location",
     "append_file",
     "click",
     "clipboard_get",

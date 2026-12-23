@@ -8,8 +8,8 @@ use windows_sys::{
     Win32::{
         Devices::{DeviceAndDriverInstallation::*, HumanInterfaceDevice::*},
         Foundation::*,
-        Storage::FileSystem::*,
-        System::{DataExchange::*, IO::*, Memory::*, Threading::*},
+        Storage::{FileSystem::*, Packaging::Appx::*},
+        System::{DataExchange::*, IO::*, Memory::*, Registry::*, Threading::*},
         UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*},
     },
     core::GUID,
@@ -69,6 +69,189 @@ impl Drop for ClipboardWindow {
             DestroyWindow(self.0);
         }
     }
+}
+
+const APPX_PACKAGES_KEY: &str = "Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppModel\\Repository\\Packages";
+
+struct RegistryKey(HKEY);
+
+impl Drop for RegistryKey {
+    fn drop(&mut self) {
+        unsafe {
+            RegCloseKey(self.0);
+        }
+    }
+}
+
+fn package_family(full_name: &str) -> Option<String> {
+    let mut parts = full_name.split('_');
+    let name = parts.next()?;
+    let version = parts.next()?;
+    let arch = parts.next()?;
+    let _resource = parts.next()?;
+    let publisher = parts.next()?;
+    if parts.next().is_some()
+        || name.is_empty()
+        || version.is_empty()
+        || arch.is_empty()
+        || publisher.is_empty()
+    {
+        return None;
+    }
+    Some(format!("{name}_{publisher}"))
+}
+
+fn package_full_names() -> Result<Vec<String>> {
+    let subkey: Vec<u16> = APPX_PACKAGES_KEY.encode_utf16().chain(Some(0)).collect();
+    let mut raw: HKEY = null_mut();
+    let rc = unsafe {
+        RegOpenKeyExW(
+            HKEY_CURRENT_USER,
+            subkey.as_ptr(),
+            0,
+            KEY_READ | KEY_WOW64_64KEY,
+            &mut raw,
+        )
+    };
+    if rc != ERROR_SUCCESS {
+        return Err(format!("Appx の登録を開けません (error {rc})"));
+    }
+    let key = RegistryKey(raw);
+    let mut names = Vec::new();
+    let mut index = 0u32;
+    loop {
+        let mut buffer = [0u16; 512];
+        let mut len = buffer.len() as u32;
+        let rc = unsafe {
+            RegEnumKeyExW(
+                key.0,
+                index,
+                buffer.as_mut_ptr(),
+                &mut len,
+                null(),
+                null_mut(),
+                null_mut(),
+                null_mut(),
+            )
+        };
+        if rc == ERROR_NO_MORE_ITEMS {
+            break;
+        }
+        if rc != ERROR_SUCCESS {
+            return Err(format!("Appx の登録を読めません (error {rc})"));
+        }
+        names.push(String::from_utf16_lossy(&buffer[..len as usize]));
+        index += 1;
+    }
+    Ok(names)
+}
+
+fn family_packages(family: &str) -> Result<Vec<String>> {
+    let family_w: Vec<u16> = family.encode_utf16().chain(Some(0)).collect();
+    let mut count = 0u32;
+    let mut buffer_len = 0u32;
+    let rc = unsafe {
+        GetPackagesByPackageFamily(
+            family_w.as_ptr(),
+            &mut count,
+            null_mut(),
+            &mut buffer_len,
+            null_mut(),
+        )
+    };
+    if rc == ERROR_SUCCESS && count == 0 {
+        return Ok(Vec::new());
+    }
+    if rc != ERROR_INSUFFICIENT_BUFFER {
+        return Err(format!("Appx パッケージを確認できません (error {rc})"));
+    }
+    let mut pointers = vec![null_mut::<u16>(); count as usize];
+    let mut buffer = vec![0u16; buffer_len as usize];
+    let rc = unsafe {
+        GetPackagesByPackageFamily(
+            family_w.as_ptr(),
+            &mut count,
+            pointers.as_mut_ptr(),
+            &mut buffer_len,
+            buffer.as_mut_ptr(),
+        )
+    };
+    if rc != ERROR_SUCCESS {
+        return Err(format!("Appx パッケージを取得できません (error {rc})"));
+    }
+    let base = buffer.as_ptr() as usize;
+    let mut names = Vec::new();
+    for pointer in pointers.into_iter().take(count as usize) {
+        let address = pointer as usize;
+        if address < base || !(address - base).is_multiple_of(2) {
+            continue;
+        }
+        let start = (address - base) / 2;
+        let Some(slice) = buffer.get(start..) else {
+            continue;
+        };
+        let end = slice.iter().position(|&c| c == 0).unwrap_or(slice.len());
+        names.push(String::from_utf16_lossy(&slice[..end]));
+    }
+    Ok(names)
+}
+
+fn package_path(full_name: &str) -> Result<Option<String>> {
+    let full_w: Vec<u16> = full_name.encode_utf16().chain(Some(0)).collect();
+    let mut len = 0u32;
+    let rc = unsafe { GetPackagePathByFullName(full_w.as_ptr(), &mut len, null_mut()) };
+    if rc == ERROR_SUCCESS && len == 0 {
+        return Ok(None);
+    }
+    if rc != ERROR_INSUFFICIENT_BUFFER && rc != ERROR_SUCCESS {
+        return Err(format!(
+            "Appx のインストール先を取得できません (error {rc})"
+        ));
+    }
+    let mut buffer = vec![0u16; len as usize];
+    let rc = unsafe { GetPackagePathByFullName(full_w.as_ptr(), &mut len, buffer.as_mut_ptr()) };
+    if rc != ERROR_SUCCESS {
+        return Err(format!(
+            "Appx のインストール先を取得できません (error {rc})"
+        ));
+    }
+    let end = (len as usize).min(buffer.len());
+    let path = String::from_utf16_lossy(&buffer[..end])
+        .trim_end_matches('\0')
+        .to_owned();
+    Ok((!path.is_empty()).then_some(path))
+}
+
+/// Resolve the install location of an installed Appx package for the current user.
+pub fn appx_install_location(name: &str) -> Result<Option<String>> {
+    let mut families = Vec::new();
+    for full in package_full_names()? {
+        let Some(family) = package_family(&full) else {
+            continue;
+        };
+        let package_name = full.split('_').next().unwrap_or_default();
+        if !(package_name.eq_ignore_ascii_case(name)
+            || family.eq_ignore_ascii_case(name)
+            || full.eq_ignore_ascii_case(name))
+        {
+            continue;
+        }
+        if families
+            .iter()
+            .any(|existing: &String| existing.eq_ignore_ascii_case(&family))
+        {
+            continue;
+        }
+        families.push(family);
+    }
+    for family in families {
+        for full in family_packages(&family)? {
+            if let Some(path) = package_path(&full)? {
+                return Ok(Some(path));
+            }
+        }
+    }
+    Ok(None)
 }
 
 /// Read bounded Unicode text from the Windows clipboard.
@@ -702,4 +885,35 @@ pub fn shortcut(keys: &[u16]) -> Result<()> {
         return Err("操作を送れません。対象アプリの権限を確認してください".into());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn appx_family_parsing() {
+        assert_eq!(
+            package_family("OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0").as_deref(),
+            Some("OpenAI.Codex_2p2nqsd0c76g0")
+        );
+        assert_eq!(package_family("broken"), None);
+        assert_eq!(package_family("A_1_x64__"), None);
+    }
+
+    #[test]
+    fn appx_lookup_returns_existing_path_when_installed() {
+        let installed = package_full_names()
+            .unwrap()
+            .iter()
+            .any(|name| name.starts_with("OpenAI.Codex_"));
+        if !installed {
+            return;
+        }
+        let path = appx_install_location("OpenAI.Codex")
+            .unwrap()
+            .expect("installed package should resolve");
+        assert!(std::path::Path::new(&path).is_dir(), "{path}");
+        assert!(path.contains("OpenAI.Codex_"), "{path}");
+    }
 }

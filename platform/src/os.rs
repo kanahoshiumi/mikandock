@@ -34,6 +34,10 @@ pub fn has_app_window(_name: &str) -> Result<bool> {
     Err("ウィンドウ検索は現在 Windows のみ対応しています".into())
 }
 
+pub fn appx_install_location(_name: &str) -> Result<Option<String>> {
+    Err("Appx パッケージの参照は現在 Windows のみ対応しています".into())
+}
+
 pub fn type_text(_text: &str) -> Result<()> {
     Err("Unicode 入力は現在 Windows のみ対応しています".into())
 }

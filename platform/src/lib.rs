@@ -315,6 +315,9 @@ trait Transport {
     fn window_exists(&self, name: &str) -> Result<bool> {
         os::has_app_window(name)
     }
+    fn appx_install_location(&self, name: &str) -> Result<Option<String>> {
+        os::appx_install_location(name)
+    }
     fn perform(&mut self, id: &str) -> Result<()> {
         execute(id)
     }
@@ -512,6 +515,14 @@ fn session(
                 Ok(Some(dock::script::Request::Windows)) => d.windows().map(|v| {
                     lua_reply = dock::script::Reply::Windows(v);
                 }),
+                Ok(Some(dock::script::Request::AppxInstallLocation(name))) => {
+                    d.appx_install_location(&name).map(|v| {
+                        lua_reply = v.map_or(
+                            dock::script::Reply::Json(serde_json::Value::Null),
+                            dock::script::Reply::Text,
+                        );
+                    })
+                }
                 Ok(Some(dock::script::Request::FocusWindow(id))) => d.focus_window(&id).map(|()| {
                     foreground = d.foreground();
                     lua_reply = dock::script::Reply::Bool(true);

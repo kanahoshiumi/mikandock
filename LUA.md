@@ -147,8 +147,18 @@ clipboard_set(os.date("%Y-%m-%d %H:%M"))
 | `current_app()` | 現在前面にあるアプリの実行ファイル名を返します。取得できない場合は空文字列です。 |
 | `current_title()` | 現在前面にあるウィンドウのタイトルを返します。取得できない場合は空文字列です。 |
 | `window_exists("Code.exe")` | アプリに表示可能でタイトルのあるウィンドウがあれば true を返します。ウィンドウを持たないプロセスの存在は判定しません。 |
+| `appx_install_location("OpenAI.Codex")` | 現在のユーザーにインストールされた Appx / Microsoft Store アプリのインストール先を返します。パッケージ名、パッケージファミリー名、パッケージフルネームに対応します。見つからない場合は nil です。Windows のみ対応します。 |
 
 `focus` と `window_exists` は .exe のファイル名を大文字と小文字を区別せず比較します。同じアプリのウィンドウが複数ある場合、`focus` は表示順で最初の対象を選びます。個別のウィンドウには `windows()` と `focus_window(id)` を使用してください。Windows の制限で前面にできない場合はエラーになり、後続の操作を中止します。起動パスはドライブから始まる絶対パスで指定します。引数は32個まで、各1024バイトまでです。起動直後に対象アプリが前面になった場合は30秒以内なら継続します。起動完了は保証しないため、続けて操作する場合は状態を確認してください。
+
+`appx_install_location` は更新でバージョン付きフォルダーが変わっても、実行時に現在のインストール先を解決します。名前は英数字と `.` `_` `-`、256バイトまでです。返されたパスに実行ファイルの相対パスを連結して `launch` に渡します。プレビューでは実際のパッケージを参照せず、`C:/Program Files/WindowsApps/<名前>` を仮のパスとして返します。
+
+```lua
+local dir = appx_install_location("OpenAI.Codex")
+if dir then
+    launch(dir .. "/app/ChatGPT.exe")
+end
+```
 
 ```lua
 if window_exists("notepad.exe") then
