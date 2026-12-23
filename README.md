@@ -41,7 +41,7 @@ cargo build --manifest-path plugin-src/discord/Cargo.toml --release --locked
 ./packaging/windows.ps1
 ```
 
-GitHub Actions は手動実行で Windows 向け ZIP を作成し、`v` と Cargo バージョンが一致するタグの push で GitHub Releases に公開します。main への push でもテストとビルドを実行し、次のビルド用にキャッシュを更新します（アーティファクトとリリースは作成しません）。配布物は未署名です。
+GitHub Actions は手動実行で Windows 向け ZIP を作成し、`v` と Cargo バージョンが一致するタグの push で GitHub Releases に公開します。main への push ではワークフローを実行しません。配布物は未署名です。
 
 ## ライセンス
 
