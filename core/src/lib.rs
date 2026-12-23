@@ -173,6 +173,67 @@ impl Config {
         self.profiles.push(Profile::new(name));
         Ok(())
     }
+    /// Contiguous range moved together: one profile or all pages of a page group.
+    fn block_at(&self, index: usize) -> (usize, usize) {
+        let Some(group) = self.profiles[index].group else {
+            return (index, index);
+        };
+        if group > index || self.profiles.get(group).and_then(|p| p.group) != Some(group) {
+            return (index, index);
+        }
+        let mut end = index;
+        while end + 1 < self.profiles.len() && self.profiles[end + 1].group == Some(group) {
+            end += 1;
+        }
+        (group, end)
+    }
+    pub fn can_move_current(&self, up: bool) -> bool {
+        let (start, end) = self.block_at(self.active);
+        if up {
+            start > 0
+        } else {
+            end + 1 < self.profiles.len()
+        }
+    }
+    /// Move the active profile one step. Page groups move together.
+    pub fn move_current(&mut self, up: bool) -> Result<()> {
+        let active = self.active;
+        let (start, end) = self.block_at(active);
+        if up {
+            if start == 0 {
+                return Err("これより上へは移動できません".into());
+            }
+            let prev_start = self.block_at(start - 1).0;
+            self.profiles[prev_start..=end].rotate_left(start - prev_start);
+            self.active = prev_start + (active - start);
+        } else {
+            if end + 1 >= self.profiles.len() {
+                return Err("これより下へは移動できません".into());
+            }
+            let (_, next_end) = self.block_at(end + 1);
+            self.profiles[start..=next_end].rotate_left(end + 1 - start);
+            self.active = active + (next_end - end);
+        }
+        self.renumber_groups();
+        Ok(())
+    }
+    fn renumber_groups(&mut self) {
+        let mut i = 0;
+        while i < self.profiles.len() {
+            let Some(group) = self.profiles[i].group else {
+                i += 1;
+                continue;
+            };
+            let mut end = i + 1;
+            while end < self.profiles.len() && self.profiles[end].group == Some(group) {
+                end += 1;
+            }
+            for p in &mut self.profiles[i..end] {
+                p.group = Some(i);
+            }
+            i = end;
+        }
+    }
     pub fn remove_current(&mut self) -> Result<()> {
         if self.current().app.is_none()
             && self.profiles.iter().filter(|p| p.app.is_none()).count() == 1
@@ -362,6 +423,109 @@ mod tests {
         cfg.remove_current().unwrap();
         cfg.navigate(16);
         assert_eq!(cfg.active, 1);
+        cfg.validate().unwrap();
+    }
+    #[test]
+    fn reorder_profiles_and_page_groups() {
+        let mut cfg = Config::default();
+        cfg.add("ページ1".into()).unwrap();
+        cfg.edit().group = Some(1);
+        cfg.add("ページ2".into()).unwrap();
+        cfg.edit().group = Some(1);
+        cfg.add("作業".into()).unwrap();
+        cfg.add("音楽".into()).unwrap();
+        assert_eq!(
+            cfg.profiles
+                .iter()
+                .map(|p| p.name.as_str())
+                .collect::<Vec<_>>(),
+            ["標準", "ページ1", "ページ2", "作業", "音楽"]
+        );
+
+        cfg.active = 1;
+        assert!(cfg.can_move_current(true));
+        cfg.move_current(false).unwrap();
+        assert_eq!(
+            cfg.profiles
+                .iter()
+                .map(|p| p.name.as_str())
+                .collect::<Vec<_>>(),
+            ["標準", "作業", "ページ1", "ページ2", "音楽"]
+        );
+        assert_eq!(cfg.active, 2);
+        assert_eq!(cfg.profiles[2].group, Some(2));
+        assert_eq!(cfg.profiles[3].group, Some(2));
+        assert!(cfg.profiles[1].group.is_none());
+        cfg.navigate(15);
+        assert_eq!(cfg.current().name, "ページ2");
+        cfg.navigate(14);
+        assert_eq!(cfg.current().name, "音楽");
+
+        cfg.active = 2;
+        cfg.move_current(true).unwrap();
+        assert_eq!(
+            cfg.profiles
+                .iter()
+                .map(|p| p.name.as_str())
+                .collect::<Vec<_>>(),
+            ["標準", "ページ1", "ページ2", "作業", "音楽"]
+        );
+        assert_eq!(cfg.active, 1);
+        assert_eq!(cfg.profiles[1].group, Some(1));
+        assert_eq!(cfg.profiles[2].group, Some(1));
+
+        cfg.active = 3;
+        cfg.move_current(true).unwrap();
+        assert_eq!(
+            cfg.profiles
+                .iter()
+                .map(|p| p.name.as_str())
+                .collect::<Vec<_>>(),
+            ["標準", "作業", "ページ1", "ページ2", "音楽"]
+        );
+        assert_eq!(cfg.active, 1);
+        assert_eq!(cfg.profiles[2].group, Some(2));
+        assert_eq!(cfg.profiles[3].group, Some(2));
+
+        cfg.active = 0;
+        assert!(!cfg.can_move_current(true));
+        assert!(cfg.move_current(true).is_err());
+        cfg.active = 4;
+        assert!(!cfg.can_move_current(false));
+        assert!(cfg.move_current(false).is_err());
+        cfg.validate().unwrap();
+    }
+    #[test]
+    fn reorder_moves_page_group_across_profiles() {
+        let mut cfg = Config::default();
+        cfg.add("ページ1".into()).unwrap();
+        cfg.edit().group = Some(1);
+        cfg.add("ページ2".into()).unwrap();
+        cfg.edit().group = Some(1);
+        cfg.add("作業".into()).unwrap();
+        cfg.active = 1;
+        cfg.move_current(true).unwrap();
+        assert_eq!(
+            cfg.profiles
+                .iter()
+                .map(|p| p.name.as_str())
+                .collect::<Vec<_>>(),
+            ["ページ1", "ページ2", "標準", "作業"]
+        );
+        assert_eq!(cfg.active, 0);
+        assert_eq!(cfg.profiles[0].group, Some(0));
+        assert_eq!(cfg.profiles[1].group, Some(0));
+        cfg.move_current(false).unwrap();
+        assert_eq!(
+            cfg.profiles
+                .iter()
+                .map(|p| p.name.as_str())
+                .collect::<Vec<_>>(),
+            ["標準", "ページ1", "ページ2", "作業"]
+        );
+        assert_eq!(cfg.active, 1);
+        assert_eq!(cfg.profiles[1].group, Some(1));
+        assert_eq!(cfg.profiles[2].group, Some(1));
         cfg.validate().unwrap();
     }
     #[test]

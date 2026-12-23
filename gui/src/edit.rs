@@ -96,6 +96,27 @@ impl Editor {
         }
         cx.notify()
     }
+    pub(super) fn move_profile(&mut self, up: bool, cx: &mut Context<Self>) {
+        let grouped = self.cfg.current().group.is_some();
+        match self.cfg.move_current(up) {
+            Ok(()) => {
+                let target = if grouped {
+                    "ページグループを".to_owned()
+                } else {
+                    format!("「{}」を", self.cfg.current().name)
+                };
+                self.message(
+                    format!(
+                        "{target}{}へ移動しました。保存すると本体に反映されます",
+                        if up { "上" } else { "下" }
+                    ),
+                    false,
+                )
+            }
+            Err(e) => self.message(e, true),
+        }
+        cx.notify()
+    }
     pub(super) fn export(&mut self, cx: &mut Context<Self>) {
         let p = self.cfg.current().clone();
         let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })

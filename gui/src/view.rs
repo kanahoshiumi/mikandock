@@ -890,6 +890,21 @@ impl Editor {
                             .on_click(cx.listener(|s, _, _, cx| s.export(cx))),
                     ),
             )
+            .child(
+                row()
+                    .gap_2()
+                    .child(
+                        link("move-up", "↑ 上へ移動")
+                            .on_click(cx.listener(|s, _, _, cx| s.move_profile(true, cx))),
+                    )
+                    .child(
+                        link("move-down", "↓ 下へ移動")
+                            .on_click(cx.listener(|s, _, _, cx| s.move_profile(false, cx))),
+                    ),
+            )
+            .child(label(
+                "並べ替えは一覧とプロファイル切り替えの順序に反映されます。ページのグループはまとめて移動します。",
+            ))
             .child(label(
                 "書き出す JSON には操作、画像、アプリと動画のフルパスが含まれます。動画ファイル自体は含まれません。",
             ))

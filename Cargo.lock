@@ -3281,7 +3281,7 @@ dependencies = [
 
 [[package]]
 name = "mikandock"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "clap",
  "ctrlc",
@@ -3292,7 +3292,7 @@ dependencies = [
 
 [[package]]
 name = "mikandock-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "image",
  "mlua",
@@ -3305,7 +3305,7 @@ dependencies = [
 
 [[package]]
 name = "mikandock-gui"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "gpui",
  "mikandock-core",
@@ -3316,7 +3316,7 @@ dependencies = [
 
 [[package]]
 name = "mikandock-platform"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "base64",
  "hidapi",

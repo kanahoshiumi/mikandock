@@ -182,6 +182,8 @@ enum Profiles {
     Use { name: String },
     /// 現在の名前を変更
     Rename { name: String },
+    /// 現在のプロファイルを並べ替える（up / down）
+    Move { direction: String },
 }
 fn emit(machine: bool, value: Value, human: impl std::fmt::Display) {
     if machine {
@@ -508,6 +510,19 @@ fn run(cli: Cli) -> Result<()> {
             Profiles::Rename { name } => {
                 c.edit().name = name;
                 "名前を変更しました".into()
+            }
+            Profiles::Move { direction } => {
+                let up = match direction.as_str() {
+                    "up" => true,
+                    "down" => false,
+                    _ => return Err("方向は up または down です".into()),
+                };
+                c.move_current(up)?;
+                format!(
+                    "「{}」を{}へ移動しました",
+                    c.current().name,
+                    if up { "上" } else { "下" }
+                )
             }
             Profiles::Use { name } => {
                 c.active = c
